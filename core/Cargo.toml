@@ -1,0 +1,23 @@
+[package]
+name = "tux-io-lib"
+version = "0.1.0"
+edition = "2024"
+license.workspace = true
+
+[dependencies]
+chrono.workspace = true
+thiserror.workspace = true
+## Logging
+tracing.workspace = true
+opentelemetry.workspace = true
+tracing-opentelemetry.workspace = true
+tux-io-macros.workspace = true
+tokio.workspace = true
+flume.workspace = true
+tux-io-encoding.workspace = true
+uuid.workspace = true
+
+sqlx.workspace = true
+pg-extended-sqlx-queries.workspace = true
+serde.workspace = true
+humantime.workspace = true

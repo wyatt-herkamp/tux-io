@@ -1,0 +1,38 @@
+[package]
+name = "tux-io-store"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+tux-io-encoding.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+## Logging
+tracing.workspace = true
+opentelemetry.workspace = true
+tracing-opentelemetry.workspace = true
+tux-io-macros.workspace = true
+tokio.workspace = true
+flume.workspace = true
+uuid.workspace = true
+
+serde.workspace = true
+humantime.workspace = true
+humansize.workspace = true
+cfg-if.workspace = true
+anyhow = "1"
+
+digest = "0.10"
+sha2 = "0.10"
+http = {workspace = true}
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+rand = "0.9"
+pretty_assertions = "1.4.1"
+console = "0.16"
+tabled = "0.20"

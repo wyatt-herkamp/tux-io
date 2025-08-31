@@ -1,0 +1,15 @@
+[package]
+name = "tux-io-encoding"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+tux-io-encoding-macros = { path = "./macros" }
+thiserror.workspace = true
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["full"] }
+chrono.workspace = true
+http = {workspace = true}
+bytes = {workspace = true}
