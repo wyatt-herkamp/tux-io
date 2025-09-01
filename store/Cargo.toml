@@ -23,7 +23,7 @@ humantime.workspace = true
 humansize.workspace = true
 cfg-if.workspace = true
 anyhow = "1"
-
+walkdir = "2"
 digest = "0.10"
 sha2 = "0.10"
 http = {workspace = true}

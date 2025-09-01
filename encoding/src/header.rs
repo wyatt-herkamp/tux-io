@@ -4,7 +4,7 @@ use crate::{
     EncodingError, FileSections, ReadableObjectType, TuxIOType, WritableObjectType,
     compression_types::CompressionTypes,
 };
-const MAGIC_VALUE: [u8; 3] = [0x54, 0x55, 0x58]; // "TUX"
+pub const MAGIC_VALUE: [u8; 3] = [0x54, 0x55, 0x58]; // "TUX"
 const CURRENT_VERSION: u8 = 0;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ObjectHeader {

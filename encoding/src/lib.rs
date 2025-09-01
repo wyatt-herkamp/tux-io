@@ -112,6 +112,16 @@ pub trait ReadableObjectType: TuxIOType {
         Self::read_from_reader(reader).map(|_| ())
     }
 }
+pub trait ReadWithSize: ReadableObjectType {
+    type Size;
+
+    fn read_with_size<R: std::io::Read + std::io::Seek>(
+        reader: &mut R,
+        size: Self::Size,
+    ) -> Result<Self, EncodingError>
+    where
+        Self: Sized;
+}
 pub trait WritableObjectType: TuxIOType {
     fn write_to_writer<W: std::io::Write>(&self, writer: &mut W) -> Result<(), EncodingError>;
     fn write_to_async_writer<W>(

@@ -3,6 +3,7 @@ use crate::{
     WritableObjectType, typed_object_type,
 };
 mod alloc;
+mod bytes;
 mod num;
 impl TuxIOType for bool {
     fn const_size(&self) -> Option<usize> {

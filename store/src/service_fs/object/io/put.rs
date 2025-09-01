@@ -60,6 +60,7 @@ impl<'store> PutFileWriter<'store> {
             mut file,
         } = std::mem::replace(&mut self.state, State::Finished)
         else {
+            // File is already closed
             return Ok(());
         };
         file.sync_all()?;
@@ -91,7 +92,7 @@ impl<'store> PutFileWriter<'store> {
 
         self.object_store.header.write_to_writer(&mut file)?;
         self.object_store.metadata.write_to_writer(&mut file)?;
-
+        file.sync_all()?;
         file.unlock()?;
         tracing::debug!("Successfully finalized PutFileWriter");
         Ok(())

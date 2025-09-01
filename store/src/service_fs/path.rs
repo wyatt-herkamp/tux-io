@@ -1,5 +1,11 @@
 use std::{fmt::Display, ops::Deref, path::Path};
 
+use tracing::info;
+use tux_io_encoding::{
+    EncodingError, ReadWithSize, ReadableObjectType, TuxIOType, WritableObjectType,
+};
+mod store;
+
 #[derive(Debug, thiserror::Error)]
 pub enum InvalidPath {
     #[error(
@@ -73,6 +79,82 @@ pub struct ObjectPath {
     segments: Vec<PathSegment>,
     ends_with_slash: bool,
 }
+impl Default for ObjectPath {
+    fn default() -> Self {
+        Self {
+            segments: Vec::new(),
+            ends_with_slash: false,
+        }
+    }
+}
+impl TuxIOType for ObjectPath {
+    fn size(&self) -> usize {
+        let mut size = 2;
+        for segment in &self.segments {
+            size += segment.as_str().len();
+        }
+        if self.ends_with_slash {
+            size += 1;
+        }
+        size
+    }
+}
+
+impl ReadableObjectType for ObjectPath {
+    fn read_size<R: std::io::Read>(
+        reader: &mut R,
+    ) -> Result<usize, tux_io_encoding::EncodingError> {
+        let length = u16::read_from_reader(reader)? as usize;
+        Ok(length + 2)
+    }
+
+    fn read_from_reader<R: std::io::Read>(
+        reader: &mut R,
+    ) -> Result<Self, tux_io_encoding::EncodingError>
+    where
+        Self: Sized,
+    {
+        let path_str = String::read_from_reader(reader)?;
+        ObjectPath::try_from(path_str).map_err(EncodingError::other)
+    }
+}
+impl ReadWithSize for ObjectPath {
+    type Size = u16;
+
+    fn read_with_size<R: std::io::Read + std::io::Seek>(
+        reader: &mut R,
+        size: Self::Size,
+    ) -> Result<Self, EncodingError>
+    where
+        Self: Sized,
+    {
+        let path_str = String::read_with_size(reader, size)?;
+        ObjectPath::try_from(path_str).map_err(EncodingError::other)
+    }
+}
+impl WritableObjectType for ObjectPath {
+    fn write_to_writer<W: std::io::Write>(&self, writer: &mut W) -> Result<(), EncodingError> {
+        let as_str = self.to_string();
+        as_str.write_to_writer(writer)?;
+        Ok(())
+    }
+}
+
+impl Display for ObjectPath {
+    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        let path = self
+            .segments
+            .iter()
+            .map(|s| s.as_str())
+            .collect::<Vec<&str>>()
+            .join("/");
+        if self.ends_with_slash {
+            write!(f, "{}/", path)
+        } else {
+            write!(f, "{}", path)
+        }
+    }
+}
 impl ObjectPath {
     pub fn segments(&self) -> &[PathSegment] {
         &self.segments
@@ -85,6 +167,15 @@ impl ObjectPath {
     }
     pub fn ends_with_slash(&self) -> bool {
         self.ends_with_slash
+    }
+    pub fn iter(&self) -> std::slice::Iter<'_, PathSegment> {
+        self.segments.iter()
+    }
+    pub fn starts_with(&self, other: &ObjectPath) -> bool {
+        // TODO: implement without string conversion
+        let other_str = other.to_string();
+        let self_str = self.to_string();
+        self_str.starts_with(&other_str)
     }
 }
 impl IntoIterator for ObjectPath {
